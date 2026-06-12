@@ -1269,6 +1269,36 @@ body {
   width: 18px;
 }
 
+.weekday-picker {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekday-option {
+  align-items: center;
+  backdrop-filter: blur(16px) saturate(140%);
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 8px;
+  color: #dbeafe;
+  display: grid;
+  font-size: 0.82rem;
+  font-weight: 800;
+  min-height: 38px;
+  place-items: center;
+}
+
+.weekday-option input {
+  display: none;
+}
+
+.weekday-option-active {
+  background: rgb(125 211 252 / 20%);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
 .alert-options {
   backdrop-filter: blur(18px) saturate(140%);
   background: rgb(125 211 252 / 9%);
@@ -1951,7 +1981,7 @@ body {
   .navbar-actions {
     display: grid;
     gap: 8px;
-    grid-template-columns: 44px 44px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     width: 100%;
   }
 
@@ -1999,7 +2029,7 @@ body {
   .navbar-actions {
     align-items: center !important;
     display: grid !important;
-    grid-template-columns: 44px 44px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     justify-content: stretch !important;
     width: 100%;
   }
@@ -2056,7 +2086,7 @@ body {
   .navbar-actions {
     align-items: center !important;
     display: grid !important;
-    grid-template-columns: 44px 44px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     justify-content: stretch !important;
     width: 100%;
   }

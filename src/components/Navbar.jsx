@@ -5,8 +5,6 @@ import {
   ChevronDown,
   Clock,
   LogOut,
-  Settings,
-  Shield,
   User,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -21,12 +19,35 @@ function toDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+function taskAppliesToDate(task, date, dateKey) {
+  if (task.dueDate === dateKey) return true;
+
+  if (!Array.isArray(task.repeatDays) || task.repeatDays.length === 0) {
+    return false;
+  }
+
+  if (!task.repeatDays.includes(date.getDay())) {
+    return false;
+  }
+
+  if (task.dueDate && dateKey < task.dueDate) {
+    return false;
+  }
+
+  if (task.repeatUntil && dateKey > task.repeatUntil) {
+    return false;
+  }
+
+  return true;
+}
+
 function Navbar() {
   const { logout, user } = useAuth();
   const { tasks } = useVida();
   const [activeMenu, setActiveMenu] = useState(null);
   const navigate = useNavigate();
-  const todayKey = toDateKey(new Date());
+  const today = new Date();
+  const todayKey = toDateKey(today);
   const userName = user?.user_metadata?.nombre || user?.email || 'Usuario';
   const userInitial = userName.charAt(0).toUpperCase();
   const pendingAlerts = tasks
@@ -34,7 +55,7 @@ function Navbar() {
     .filter(
       (task) =>
         task.alert?.status === 'activa' ||
-        task.dueDate === todayKey ||
+        taskAppliesToDate(task, today, todayKey) ||
         (task.dueDate && task.dueDate < todayKey),
     );
 
@@ -113,42 +134,6 @@ function Navbar() {
 
         <div className="dropdown">
           <button
-            className={
-              activeMenu === 'settings' ? 'icon-button icon-button-active' : 'icon-button'
-            }
-            type="button"
-            aria-label="Abrir configuracion"
-            aria-expanded={activeMenu === 'settings'}
-            aria-haspopup="menu"
-            onClick={() => toggleMenu('settings')}
-          >
-            <Settings size={19} aria-hidden="true" />
-          </button>
-
-          {activeMenu === 'settings' && (
-            <div className="dropdown-menu settings-menu" role="menu">
-              <div className="dropdown-summary">
-                <strong>Configuracion</strong>
-                <span>Preferencias temporales</span>
-              </div>
-              <button type="button" role="menuitem">
-                <Shield size={16} aria-hidden="true" />
-                Privacidad
-              </button>
-              <button type="button" role="menuitem">
-                <Bell size={16} aria-hidden="true" />
-                Notificaciones
-              </button>
-              <button type="button" role="menuitem">
-                <Settings size={16} aria-hidden="true" />
-                Tema Liquid Glass
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="dropdown">
-          <button
             className={activeMenu === 'profile' ? 'profile-button profile-button-active' : 'profile-button'}
             type="button"
             aria-label="Abrir menu de usuario"
@@ -173,10 +158,6 @@ function Navbar() {
               <button type="button" role="menuitem">
                 <User size={16} aria-hidden="true" />
                 Mi perfil
-              </button>
-              <button type="button" role="menuitem">
-                <Settings size={16} aria-hidden="true" />
-                Configuracion
               </button>
               <button type="button" role="menuitem" onClick={handleLogout}>
                 <LogOut size={16} aria-hidden="true" />

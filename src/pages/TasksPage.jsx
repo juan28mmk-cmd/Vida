@@ -1,23 +1,30 @@
 import { useMemo, useState } from 'react';
 import { AlarmClock, Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
-  taskAlertTypes,
   taskCategories,
   taskPriorities,
-  taskStatuses,
 } from '../data/tasksData.js';
 import { useVida } from '../context/VidaContext.jsx';
+
+const weekdays = [
+  { label: 'Dom', value: 0 },
+  { label: 'Lun', value: 1 },
+  { label: 'Mar', value: 2 },
+  { label: 'Mie', value: 3 },
+  { label: 'Jue', value: 4 },
+  { label: 'Vie', value: 5 },
+  { label: 'Sab', value: 6 },
+];
 
 const emptyForm = {
   title: '',
   description: '',
   priority: 'media',
   dueDate: '',
+  repeatUntil: '',
+  repeatDays: [],
   category: 'personal',
-  status: 'pendiente',
   createAlert: false,
-  alertType: 'tarea proxima',
-  alertDateTime: '',
 };
 
 function TasksPage() {
@@ -42,6 +49,19 @@ function TasksPage() {
     }));
   }
 
+  function handleRepeatDayChange(dayValue) {
+    setFormData((currentData) => {
+      const repeatDays = currentData.repeatDays.includes(dayValue)
+        ? currentData.repeatDays.filter((day) => day !== dayValue)
+        : [...currentData.repeatDays, dayValue];
+
+      return {
+        ...currentData,
+        repeatDays,
+      };
+    });
+  }
+
   function resetForm() {
     setFormData(emptyForm);
     setEditingTaskId(null);
@@ -58,12 +78,13 @@ function TasksPage() {
       description: formData.description,
       priority: formData.priority,
       dueDate: formData.dueDate,
+      repeatUntil: formData.repeatUntil,
+      repeatDays: formData.repeatDays,
       category: formData.category,
-      status: formData.status,
       alert: formData.createAlert
         ? {
-            type: formData.alertType,
-            dateTime: formData.alertDateTime,
+            type: 'tarea programada',
+            dateTime: formData.repeatDays.length > 0 ? formData.repeatUntil : formData.dueDate,
             status: 'activa',
           }
         : null,
@@ -73,7 +94,7 @@ function TasksPage() {
       setTasks((currentTasks) =>
         currentTasks.map((task) =>
           task.id === editingTaskId
-            ? { ...taskPayload, id: editingTaskId }
+            ? { ...task, ...taskPayload, id: editingTaskId }
             : task,
         ),
       );
@@ -84,6 +105,7 @@ function TasksPage() {
     const newTask = {
       ...taskPayload,
       id: Date.now(),
+      status: 'pendiente',
     };
 
     setTasks((currentTasks) => [newTask, ...currentTasks]);
@@ -96,11 +118,10 @@ function TasksPage() {
       description: task.description,
       priority: task.priority,
       dueDate: task.dueDate,
+      repeatUntil: task.repeatUntil || '',
+      repeatDays: task.repeatDays || [],
       category: task.category,
-      status: task.status,
       createAlert: Boolean(task.alert),
-      alertType: task.alert?.type || 'tarea proxima',
-      alertDateTime: task.alert?.dateTime || '',
     });
     setEditingTaskId(task.id);
   }
@@ -128,8 +149,8 @@ function TasksPage() {
           <p className="eyebrow">Agenda</p>
           <h2>Tareas</h2>
           <p>
-            Organiza tus pendientes por prioridad, categoria, fecha limite y
-            estado. Estos datos son temporales hasta conectar Supabase.
+            Organiza tus pendientes por prioridad, categoria, alertas automaticas
+            y repeticion semanal.
           </p>
         </div>
 
@@ -189,12 +210,22 @@ function TasksPage() {
             </label>
 
             <label>
-              Fecha limite
+              Fecha de inicio
               <input
                 name="dueDate"
                 onChange={handleInputChange}
                 type="date"
                 value={formData.dueDate}
+              />
+            </label>
+
+            <label>
+              Repetir hasta
+              <input
+                name="repeatUntil"
+                onChange={handleInputChange}
+                type="date"
+                value={formData.repeatUntil}
               />
             </label>
 
@@ -212,21 +243,26 @@ function TasksPage() {
                 ))}
               </select>
             </label>
+          </div>
 
-            <label>
-              Estado
-              <select
-                name="status"
-                onChange={handleInputChange}
-                value={formData.status}
+          <div className="weekday-picker" aria-label="Dias de repeticion">
+            {weekdays.map((day) => (
+              <label
+                className={
+                  formData.repeatDays.includes(day.value)
+                    ? 'weekday-option weekday-option-active'
+                    : 'weekday-option'
+                }
+                key={day.value}
               >
-                {taskStatuses.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <input
+                  checked={formData.repeatDays.includes(day.value)}
+                  onChange={() => handleRepeatDayChange(day.value)}
+                  type="checkbox"
+                />
+                {day.label}
+              </label>
+            ))}
           </div>
 
           <label className="checkbox-row">
@@ -236,37 +272,8 @@ function TasksPage() {
               onChange={handleInputChange}
               type="checkbox"
             />
-            <span>Crear alerta para esta tarea</span>
+            <span>Crear alerta automatica para esta tarea</span>
           </label>
-
-          {formData.createAlert && (
-            <div className="alert-options">
-              <label>
-                Tipo de alerta
-                <select
-                  name="alertType"
-                  onChange={handleInputChange}
-                  value={formData.alertType}
-                >
-                  {taskAlertTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Fecha y hora de alerta
-                <input
-                  name="alertDateTime"
-                  onChange={handleInputChange}
-                  type="datetime-local"
-                  value={formData.alertDateTime}
-                />
-              </label>
-            </div>
-          )}
 
           <div className="form-actions">
             <button className="primary-button" type="submit">
@@ -308,11 +315,18 @@ function TasksPage() {
                       {task.priority}
                     </span>
                     <span>{task.category}</span>
-                    <span>{task.dueDate || 'sin fecha'}</span>
+                    <span>{task.dueDate || 'sin inicio'}</span>
+                    {task.repeatDays?.length > 0 && (
+                      <span>
+                        Repite: {task.repeatDays
+                          .map((day) => weekdays.find((weekday) => weekday.value === day)?.label)
+                          .join(', ')}
+                      </span>
+                    )}
                     {task.alert && (
                       <span className="task-alert-tag">
                         <AlarmClock size={14} aria-hidden="true" />
-                        {task.alert.dateTime || task.alert.type}
+                        alerta automatica
                       </span>
                     )}
                   </div>

@@ -13,6 +13,28 @@ function toDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+function taskAppliesToDate(task, date, dateKey) {
+  if (task.dueDate === dateKey) return true;
+
+  if (!Array.isArray(task.repeatDays) || task.repeatDays.length === 0) {
+    return false;
+  }
+
+  if (!task.repeatDays.includes(date.getDay())) {
+    return false;
+  }
+
+  if (task.dueDate && dateKey < task.dueDate) {
+    return false;
+  }
+
+  if (task.repeatUntil && dateKey > task.repeatUntil) {
+    return false;
+  }
+
+  return true;
+}
+
 function formatToday(date) {
   return new Intl.DateTimeFormat('es-CR', {
     weekday: 'long',
@@ -42,10 +64,15 @@ function DashboardPage() {
   const dayTheme = getDayTheme(today);
   const financeSummary = getFinanceSummary(transactions);
 
-  const todaysTasks = tasks.filter((task) => task.dueDate === todayKey);
+  const todaysTasks = tasks.filter((task) => taskAppliesToDate(task, today, todayKey));
   const pendingTasks = tasks.filter((task) => task.status !== 'completada');
   const completedTasks = tasks.filter((task) => task.status === 'completada');
-  const activeAlerts = tasks.filter((task) => task.alert?.status === 'activa');
+  const activeAlerts = tasks.filter(
+    (task) =>
+      task.alert?.status === 'activa' &&
+      task.status !== 'completada' &&
+      taskAppliesToDate(task, today, todayKey),
+  );
   const completedHabits = habits.filter((habit) => habit.status === 'cumplido');
   const pendingHabits = habits.filter((habit) => habit.status === 'pendiente');
   const productivity =
