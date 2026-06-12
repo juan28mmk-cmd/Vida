@@ -1988,7 +1988,7 @@ body {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .navbar {
     backdrop-filter: blur(16px) saturate(142%);
     background: linear-gradient(90deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 3%));
@@ -2000,16 +2000,17 @@ body {
     align-items: center !important;
     display: grid !important;
     grid-template-columns: 44px 44px minmax(0, 1fr);
+    justify-content: stretch !important;
     width: 100%;
   }
 
   .navbar-actions .dropdown {
     min-width: 0;
-    width: auto;
+    width: auto !important;
   }
 
   .navbar-actions .dropdown:last-child {
-    width: 100%;
+    width: 100% !important;
   }
 
   .navbar-actions .icon-button {
@@ -2021,7 +2022,7 @@ body {
     background: rgb(255 255 255 / 8%);
     border-color: rgb(255 255 255 / 14%);
     min-width: 0;
-    width: 100%;
+    width: 100% !important;
   }
 
   .profile-button > span:not(.profile-avatar) {
@@ -2029,5 +2030,47 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .sidebar {
+    backdrop-filter: blur(16px) saturate(140%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 3%)) !important;
+    gap: 8px;
+    padding-bottom: 10px;
+    padding-top: 10px;
+  }
+
+  .sidebar-open .sidebar-nav {
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .nav-link {
+    font-size: 0.84rem;
+    min-height: 36px;
+    padding: 0 8px;
+  }
+
+  .navbar-actions {
+    align-items: center !important;
+    display: grid !important;
+    grid-template-columns: 44px 44px minmax(0, 1fr);
+    justify-content: stretch !important;
+    width: 100%;
+  }
+
+  .navbar-actions .dropdown {
+    width: auto !important;
+  }
+
+  .navbar-actions .dropdown:last-child {
+    width: 100% !important;
+  }
+
+  .navbar-actions .profile-button {
+    min-width: 0;
+    width: 100% !important;
   }
 }
